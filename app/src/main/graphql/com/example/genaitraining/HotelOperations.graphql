@@ -1,0 +1,11 @@
+query AllHotels {
+  allHotels {
+    id
+    name
+    capacity
+    pool
+    spa
+    avgCost
+    skiIn
+  }
+}

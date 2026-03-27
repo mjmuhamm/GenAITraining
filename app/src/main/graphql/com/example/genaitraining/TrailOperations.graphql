@@ -1,0 +1,27 @@
+query AllTrails {
+  allTrails {
+    id
+    name
+    status
+    difficulty
+    groomed
+    trees
+    night
+  }
+}
+
+mutation SetTrailStatus($id: ID!, $status: TrailStatus!) {
+  setTrailStatus(id: $id, status: $status) {
+    id
+    name
+    status
+  }
+}
+
+subscription TrailStatusChanged {
+  trailStatusChange {
+    id
+    name
+    status
+  }
+}

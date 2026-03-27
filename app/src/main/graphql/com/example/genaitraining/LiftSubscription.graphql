@@ -1,0 +1,7 @@
+subscription LiftStatusChanged {
+  liftStatusChange {
+    id
+    name
+    status
+  }
+}

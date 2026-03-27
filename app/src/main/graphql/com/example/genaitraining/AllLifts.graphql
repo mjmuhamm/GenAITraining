@@ -1,0 +1,10 @@
+query AllLifts {
+  allLifts {
+    id
+    name
+    status
+    capacity
+    night
+    elevationGain
+  }
+}
