@@ -11,12 +11,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.genaitraining.domain.model.Lift
 import com.example.genaitraining.domain.model.LiftStatus
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LiftsScreen(viewModel: LiftsViewModel) {
+fun LiftsScreen(viewModel: LiftsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 

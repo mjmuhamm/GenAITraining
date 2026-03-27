@@ -2,15 +2,18 @@ package com.example.genaitraining.ui.trails
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.genaitraining.domain.repository.TrailRepository
+import com.example.genaitraining.domain.usecase.GetTrailsUseCase
+import com.example.genaitraining.domain.usecase.UpdateTrailStatusUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class TrailsViewModel @Inject constructor(
-    private val repository: TrailRepository
+    private val getTrailsUseCase: GetTrailsUseCase,
+    private val updateTrailStatusUseCase: UpdateTrailStatusUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(TrailsState())
@@ -18,6 +21,8 @@ class TrailsViewModel @Inject constructor(
 
     private val _effect = MutableSharedFlow<TrailsEffect>()
     val effect: SharedFlow<TrailsEffect> = _effect
+
+    private var observationJob: Job? = null
 
     fun handleIntent(intent: TrailsIntent) {
         when (intent) {
@@ -27,8 +32,10 @@ class TrailsViewModel @Inject constructor(
     }
 
     private fun observeTrails() {
-        viewModelScope.launch {
-            repository.getTrails()
+        if (observationJob?.isActive == true) return
+
+        observationJob = viewModelScope.launch {
+            getTrailsUseCase()
                 .onStart { _state.update { it.copy(isLoading = true) } }
                 .catch { e ->
                     _state.update { it.copy(isLoading = false, error = e.message) }
@@ -43,7 +50,7 @@ class TrailsViewModel @Inject constructor(
     private fun updateStatus(id: String, status: com.example.genaitraining.domain.model.TrailStatus) {
         viewModelScope.launch {
             try {
-                repository.updateTrailStatus(id, status)
+                updateTrailStatusUseCase(id, status)
             } catch (e: Exception) {
                 _effect.emit(TrailsEffect.ShowError("Failed to update status: ${e.message}"))
             }

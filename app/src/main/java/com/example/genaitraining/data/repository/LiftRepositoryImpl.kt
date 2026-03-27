@@ -8,6 +8,7 @@ import com.example.genaitraining.domain.model.Lift
 import com.example.genaitraining.domain.model.LiftStatus
 import com.example.genaitraining.domain.repository.LiftRepository
 import com.example.genaitraining.type.LiftStatus as ApolloLiftStatus
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,20 +19,28 @@ import javax.inject.Singleton
 
 @Singleton
 class LiftRepositoryImpl @Inject constructor(
-    private val apolloClient: ApolloClient
+    private val apolloClient: ApolloClient,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : LiftRepository {
 
-    private val repositoryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val repositoryScope = CoroutineScope(SupervisorJob() + ioDispatcher)
     private val _lifts = MutableStateFlow<List<Lift>>(emptyList())
-
-    init {
-        observeSubscription()
-    }
+    private var hasLoadedInitialData = false
+    private var isObservingSubscription = false
 
     override fun getLifts(): Flow<List<Lift>> = flow {
-        val response = apolloClient.query(AllLiftsQuery()).execute()
-        val initialLifts = response.data?.allLifts?.map { it.toDomain() } ?: emptyList()
-        _lifts.value = initialLifts
+        if (!hasLoadedInitialData) {
+            val response = apolloClient.query(AllLiftsQuery()).execute()
+            val initialLifts = response.data?.allLifts?.map { it.toDomain() } ?: emptyList()
+            _lifts.value = initialLifts
+            hasLoadedInitialData = true
+        }
+
+        if (!isObservingSubscription) {
+            isObservingSubscription = true
+            observeSubscription()
+        }
+
         emitAll(_lifts)
     }
 
@@ -51,7 +60,6 @@ class LiftRepositoryImpl @Inject constructor(
             SetLiftStatusMutation(id, status.toApolloStatus())
         ).execute()
 
-        // Optimistically update or use mutation result to ensure immediate UI feedback
         response.data?.setLiftStatus?.let { updated ->
             updateLocalLift(updated.id ?: "", updated.status.toDomainStatus())
         }

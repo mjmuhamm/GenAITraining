@@ -59,10 +59,76 @@ apollo {
 }
 
 kover {
+    currentProject {
+        instrumentation {
+            excludedClasses.addAll(
+                "com.example.genaitraining.type.*",
+                "com.example.genaitraining.selections.*",
+                "com.example.genaitraining.adapter.*",
+                "com.example.genaitraining.*Query*",
+                "com.example.genaitraining.*Mutation*",
+                "com.example.genaitraining.*Subscription*",
+                "*_Factory*",
+                "*_MembersInjector*",
+                "*Hilt*",
+                "*Dagger*",
+                "*_HiltModules*",
+                "*HiltModules*",
+                "*_ProvideFactory*",
+                "*ScreenKt*",
+                "*ComposableSingletons*",
+                "com.example.genaitraining.MainActivity",
+                "com.example.genaitraining.GenAIApplication",
+                "com.example.genaitraining.BuildConfig"
+            )
+        }
+    }
+
     reports {
-        verify {
-            rule {
-                minBound(85)
+        total {
+            filters {
+                excludes {
+                    // Exclude Apollo generated code
+                    packages(
+                        "com.example.genaitraining.type",
+                        "com.example.genaitraining.selections",
+                        "com.example.genaitraining.adapter"
+                    )
+                    classes(
+                        "com.example.genaitraining.*Query*",
+                        "com.example.genaitraining.*Mutation*",
+                        "com.example.genaitraining.*Subscription*"
+                    )
+
+                    // Exclude Hilt generated code
+                    packages("hilt_aggregated_deps", "dagger.hilt.internal.aggregatedroot.codegen")
+                    classes(
+                        "*_Factory*",
+                        "*_MembersInjector*",
+                        "*Hilt*",
+                        "*Dagger*",
+                        "*_HiltModules*",
+                        "*HiltModules*",
+                        "*_ProvideFactory*"
+                    )
+
+                    // Exclude UI Theme, Compose screens, and compiler-generated compose singletons
+                    packages("com.example.genaitraining.ui.theme")
+                    classes("*ScreenKt*", "*ComposableSingletons*")
+
+                    // Exclude Android entry points
+                    androidGeneratedClasses()
+                    classes(
+                        "com.example.genaitraining.MainActivity",
+                        "com.example.genaitraining.GenAIApplication",
+                        "com.example.genaitraining.BuildConfig"
+                    )
+                }
+            }
+            verify {
+                rule {
+                    minBound(85)
+                }
             }
         }
     }

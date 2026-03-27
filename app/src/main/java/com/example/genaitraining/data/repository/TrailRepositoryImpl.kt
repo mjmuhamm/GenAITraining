@@ -8,6 +8,7 @@ import com.example.genaitraining.domain.model.Trail
 import com.example.genaitraining.domain.model.TrailStatus
 import com.example.genaitraining.domain.repository.TrailRepository
 import com.example.genaitraining.type.TrailStatus as ApolloTrailStatus
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,20 +19,28 @@ import javax.inject.Singleton
 
 @Singleton
 class TrailRepositoryImpl @Inject constructor(
-    private val apolloClient: ApolloClient
+    private val apolloClient: ApolloClient,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : TrailRepository {
 
-    private val repositoryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val repositoryScope = CoroutineScope(SupervisorJob() + ioDispatcher)
     private val _trails = MutableStateFlow<List<Trail>>(emptyList())
-
-    init {
-        observeSubscription()
-    }
+    private var hasLoadedInitialData = false
+    private var isObservingSubscription = false
 
     override fun getTrails(): Flow<List<Trail>> = flow {
-        val response = apolloClient.query(AllTrailsQuery()).execute()
-        val initialTrails = response.data?.allTrails?.map { it.toDomain() } ?: emptyList()
-        _trails.value = initialTrails
+        if (!hasLoadedInitialData) {
+            val response = apolloClient.query(AllTrailsQuery()).execute()
+            val initialTrails = response.data?.allTrails?.map { it.toDomain() } ?: emptyList()
+            _trails.value = initialTrails
+            hasLoadedInitialData = true
+        }
+
+        if (!isObservingSubscription) {
+            isObservingSubscription = true
+            observeSubscription()
+        }
+
         emitAll(_trails)
     }
 

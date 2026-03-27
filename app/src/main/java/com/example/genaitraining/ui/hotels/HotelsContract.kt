@@ -11,3 +11,7 @@ data class HotelsState(
 sealed class HotelsIntent {
     object LoadHotels : HotelsIntent()
 }
+
+sealed class HotelsEffect {
+    data class ShowError(val message: String) : HotelsEffect()
+}

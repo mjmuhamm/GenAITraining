@@ -6,7 +6,9 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -21,29 +23,28 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
 }
 
 @Composable
-fun MainScreen() {
-    var selectedScreen by remember { mutableStateOf<Screen>(Screen.Lifts) }
-    val screens = listOf(Screen.Lifts, Screen.Trails, Screen.Hotels)
+fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
+    val state by viewModel.state.collectAsState()
 
     Scaffold(
         bottomBar = {
             NavigationBar {
-                screens.forEach { screen ->
+                state.screens.forEach { screen ->
                     NavigationBarItem(
                         icon = { Icon(screen.icon, contentDescription = screen.title) },
                         label = { Text(screen.title) },
-                        selected = selectedScreen == screen,
-                        onClick = { selectedScreen = screen }
+                        selected = state.selectedScreen == screen,
+                        onClick = { viewModel.handleIntent(MainIntent.SelectScreen(screen)) }
                     )
                 }
             }
         }
     ) { innerPadding ->
         Surface(modifier = Modifier.padding(innerPadding)) {
-            when (selectedScreen) {
-                is Screen.Lifts -> LiftsScreen(hiltViewModel())
-                is Screen.Trails -> TrailsScreen(hiltViewModel())
-                is Screen.Hotels -> HotelsScreen(hiltViewModel())
+            when (state.selectedScreen) {
+                is Screen.Lifts -> LiftsScreen()
+                is Screen.Trails -> TrailsScreen()
+                is Screen.Hotels -> HotelsScreen()
             }
         }
     }

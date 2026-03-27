@@ -2,7 +2,8 @@ package com.example.genaitraining.ui.lifts
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.genaitraining.domain.repository.LiftRepository
+import com.example.genaitraining.domain.usecase.GetLiftsUseCase
+import com.example.genaitraining.domain.usecase.UpdateLiftStatusUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
@@ -11,7 +12,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LiftsViewModel @Inject constructor(
-    private val repository: LiftRepository
+    private val getLiftsUseCase: GetLiftsUseCase,
+    private val updateLiftStatusUseCase: UpdateLiftStatusUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LiftsState())
@@ -33,7 +35,7 @@ class LiftsViewModel @Inject constructor(
         if (observationJob?.isActive == true) return
         
         observationJob = viewModelScope.launch {
-            repository.getLifts()
+            getLiftsUseCase()
                 .onStart { _state.update { it.copy(isLoading = true) } }
                 .catch { e ->
                     _state.update { it.copy(isLoading = false, error = e.message) }
@@ -48,7 +50,7 @@ class LiftsViewModel @Inject constructor(
     private fun updateStatus(id: String, status: com.example.genaitraining.domain.model.LiftStatus) {
         viewModelScope.launch {
             try {
-                repository.updateLiftStatus(id, status)
+                updateLiftStatusUseCase(id, status)
             } catch (e: Exception) {
                 _effect.emit(LiftsEffect.ShowError("Failed to update status: ${e.message}"))
             }
