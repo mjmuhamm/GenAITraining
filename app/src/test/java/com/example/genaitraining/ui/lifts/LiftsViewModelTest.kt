@@ -17,24 +17,20 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
-/**
- * JUnit: Standard testing framework for Java/Kotlin.
- * Robolectric: Allows running Android-specific tests (like ViewModel or Context) on the JVM.
- * Mockk: Powerful mocking library for Kotlin.
- * kotlinx-coroutines-test: Essential for testing Coroutines/Flows.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(RobolectricTestRunner::class) // Robolectric implementation
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34]) // Workaround for Robolectric not yet supporting SDK 35
 class LiftsViewModelTest {
 
-    private val repository: LiftRepository = mockk() // Mockk implementation
+    private val repository: LiftRepository = mockk()
     private lateinit var viewModel: LiftsViewModel
     private val testDispatcher = StandardTestDispatcher()
 
     @Before
     fun setup() {
-        Dispatchers.setMain(testDispatcher) // kotlinx-coroutines-test implementation
+        Dispatchers.setMain(testDispatcher)
         viewModel = LiftsViewModel(repository)
     }
 
@@ -44,34 +40,28 @@ class LiftsViewModelTest {
     }
 
     @Test
-    fun `LoadLifts intent should update state with lifts from repository`() = runTest { // kotlinx-coroutines-test
-        // Given (Mockk)
+    fun `LoadLifts intent should update state with lifts from repository`() = runTest {
         val mockLifts = listOf(
             Lift("1", "Astra Express", LiftStatus.OPEN, 4, false, 500)
         )
         every { repository.getLifts() } returns flowOf(mockLifts)
 
-        // When
         viewModel.handleIntent(LiftsIntent.LoadLifts)
-        advanceUntilIdle() // Ensure all coroutines finish
+        advanceUntilIdle()
 
-        // Then (JUnit)
         assertEquals(mockLifts, viewModel.state.value.lifts)
         assertEquals(false, viewModel.state.value.isLoading)
     }
 
     @Test
     fun `UpdateLiftStatus intent should call repository update`() = runTest {
-        // Given
         val id = "1"
         val status = LiftStatus.CLOSED
         coEvery { repository.updateLiftStatus(id, status) } returns Unit
 
-        // When
         viewModel.handleIntent(LiftsIntent.UpdateLiftStatus(id, status))
         advanceUntilIdle()
 
-        // Then (Mockk verify)
         coVerify { repository.updateLiftStatus(id, status) }
     }
 }

@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.apollo)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.kover)
 }
 
 android {
@@ -53,6 +54,16 @@ apollo {
         introspection {
             endpointUrl.set("https://snowtooth.moonhighway.com/")
             schemaFile.set(file("src/main/graphql/com/example/genaitraining/schema.graphqls"))
+        }
+    }
+}
+
+kover {
+    reports {
+        verify {
+            rule {
+                minBound(85)
+            }
         }
     }
 }

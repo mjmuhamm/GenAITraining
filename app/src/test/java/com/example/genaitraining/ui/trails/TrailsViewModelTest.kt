@@ -17,18 +17,20 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(RobolectricTestRunner::class) // Robolectric implementation
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class TrailsViewModelTest {
 
-    private val repository: TrailRepository = mockk() // Mockk implementation
+    private val repository: TrailRepository = mockk()
     private lateinit var viewModel: TrailsViewModel
     private val testDispatcher = StandardTestDispatcher()
 
     @Before
     fun setup() {
-        Dispatchers.setMain(testDispatcher) // kotlinx-coroutines-test implementation
+        Dispatchers.setMain(testDispatcher)
         viewModel = TrailsViewModel(repository)
     }
 
@@ -38,16 +40,16 @@ class TrailsViewModelTest {
     }
 
     @Test
-    fun `LoadTrails intent should update state with trails from repository`() = runTest { // kotlinx-coroutines-test
+    fun `LoadTrails intent should update state with trails from repository`() = runTest {
         val mockTrails = listOf(
             Trail("1", "Blue Bird", TrailStatus.OPEN, "Intermediate", true, false, false)
         )
-        every { repository.getTrails() } returns flowOf(mockTrails) // Mockk implementation
+        every { repository.getTrails() } returns flowOf(mockTrails)
 
         viewModel.handleIntent(TrailsIntent.LoadTrails)
         advanceUntilIdle()
 
-        assertEquals(mockTrails, viewModel.state.value.trails) // JUnit implementation
+        assertEquals(mockTrails, viewModel.state.value.trails)
         assertEquals(false, viewModel.state.value.isLoading)
     }
 
@@ -55,11 +57,11 @@ class TrailsViewModelTest {
     fun `UpdateTrailStatus intent should call repository update`() = runTest {
         val id = "1"
         val status = TrailStatus.CLOSED
-        coEvery { repository.updateTrailStatus(id, status) } returns Unit // Mockk implementation
+        coEvery { repository.updateTrailStatus(id, status) } returns Unit
 
         viewModel.handleIntent(TrailsIntent.UpdateTrailStatus(id, status))
         advanceUntilIdle()
 
-        coVerify { repository.updateTrailStatus(id, status) } // Mockk implementation
+        coVerify { repository.updateTrailStatus(id, status) }
     }
 }
