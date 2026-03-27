@@ -69,6 +69,7 @@ kover {
                 "com.example.genaitraining.*Mutation*",
                 "com.example.genaitraining.*Subscription*",
                 "*_Factory*",
+                "*Provide*Factory*",
                 "*_MembersInjector*",
                 "*Hilt*",
                 "*Dagger*",
@@ -85,46 +86,112 @@ kover {
     }
 
     reports {
-        total {
-            filters {
-                excludes {
-                    // Exclude Apollo generated code
-                    packages(
-                        "com.example.genaitraining.type",
-                        "com.example.genaitraining.selections",
-                        "com.example.genaitraining.adapter"
-                    )
-                    classes(
-                        "com.example.genaitraining.*Query*",
-                        "com.example.genaitraining.*Mutation*",
-                        "com.example.genaitraining.*Subscription*"
-                    )
+        filters {
+            excludes {
+                // Exclude Apollo generated code
+                packages(
+                    "com.example.genaitraining.type",
+                    "com.example.genaitraining.selections",
+                    "com.example.genaitraining.adapter"
+                )
+                classes(
+                    "com.example.genaitraining.*Query*",
+                    "com.example.genaitraining.*Mutation*",
+                    "com.example.genaitraining.*Subscription*"
+                )
 
-                    // Exclude Hilt generated code
-                    packages("hilt_aggregated_deps", "dagger.hilt.internal.aggregatedroot.codegen")
+                // Exclude Hilt/Dagger generated code
+                packages("hilt_aggregated_deps", "dagger.hilt.internal.aggregatedroot.codegen")
+                classes(
+                    "*_Factory*",
+                    "*Provide*Factory*",
+                    "*_MembersInjector*",
+                    "*Hilt*",
+                    "*Dagger*",
+                    "*_HiltModules*",
+                    "*HiltModules*",
+                    "*_ProvideFactory*",
+                    "*GeneratedInjector*"
+                )
+                annotatedBy("*Generated*", "dagger.internal.DaggerGenerated")
+
+                // Exclude UI Theme, Compose screens, and compiler-generated compose singletons
+                packages("com.example.genaitraining.ui.theme")
+                classes("*ScreenKt*", "*ComposableSingletons*")
+
+                // Exclude Android entry points
+                androidGeneratedClasses()
+                classes(
+                    "com.example.genaitraining.MainActivity",
+                    "com.example.genaitraining.GenAIApplication",
+                    "com.example.genaitraining.BuildConfig"
+                )
+            }
+        }
+
+        variant("debug") {
+            filtersAppend {
+                excludes {
                     classes(
                         "*_Factory*",
+                        "*Provide*Factory*",
                         "*_MembersInjector*",
                         "*Hilt*",
                         "*Dagger*",
                         "*_HiltModules*",
                         "*HiltModules*",
-                        "*_ProvideFactory*"
+                        "*_ProvideFactory*",
+                        "*GeneratedInjector*",
+                        "*ScreenKt*",
+                        "*ComposableSingletons*",
+                        "com.example.genaitraining.*Query*",
+                        "com.example.genaitraining.*Mutation*",
+                        "com.example.genaitraining.*Subscription*"
                     )
-
-                    // Exclude UI Theme, Compose screens, and compiler-generated compose singletons
-                    packages("com.example.genaitraining.ui.theme")
-                    classes("*ScreenKt*", "*ComposableSingletons*")
-
-                    // Exclude Android entry points
-                    androidGeneratedClasses()
-                    classes(
-                        "com.example.genaitraining.MainActivity",
-                        "com.example.genaitraining.GenAIApplication",
-                        "com.example.genaitraining.BuildConfig"
+                    packages(
+                        "com.example.genaitraining.type",
+                        "com.example.genaitraining.selections",
+                        "com.example.genaitraining.adapter",
+                        "hilt_aggregated_deps",
+                        "dagger.hilt.internal.aggregatedroot.codegen",
+                        "com.example.genaitraining.ui.theme"
                     )
                 }
             }
+        }
+
+        variant("release") {
+            filtersAppend {
+                excludes {
+                    classes(
+                        "*_Factory*",
+                        "*Provide*Factory*",
+                        "*_MembersInjector*",
+                        "*Hilt*",
+                        "*Dagger*",
+                        "*_HiltModules*",
+                        "*HiltModules*",
+                        "*_ProvideFactory*",
+                        "*GeneratedInjector*",
+                        "*ScreenKt*",
+                        "*ComposableSingletons*",
+                        "com.example.genaitraining.*Query*",
+                        "com.example.genaitraining.*Mutation*",
+                        "com.example.genaitraining.*Subscription*"
+                    )
+                    packages(
+                        "com.example.genaitraining.type",
+                        "com.example.genaitraining.selections",
+                        "com.example.genaitraining.adapter",
+                        "hilt_aggregated_deps",
+                        "dagger.hilt.internal.aggregatedroot.codegen",
+                        "com.example.genaitraining.ui.theme"
+                    )
+                }
+            }
+        }
+
+        total {
             verify {
                 rule {
                     minBound(85)
